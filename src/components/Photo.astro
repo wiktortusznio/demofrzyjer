@@ -1,7 +1,7 @@
 ---
 // Pokazuje zdjęcie z public/zdjecia/, a jeśli go jeszcze nie ma – elegancką zaślepkę.
 import type { Photo as PhotoT } from '../data/site';
-import { photoFiles } from '../lib/photos';
+import { findPhoto } from '../lib/photos';
 import { url } from '../lib/url';
 
 interface Props {
@@ -15,12 +15,11 @@ interface Props {
 
 const { photo, eager = false, sizes = '(min-width: 62rem) 40vw, 100vw', class: cls, tone = 'sand', label = 'center' } = Astro.props;
 const [rw, rh] = photo.ratio;
-const f = photoFiles(photo.file);
-const src800 = url(`zdjecia/${photo.file}-800.webp`);
-const src1600 = url(`zdjecia/${photo.file}-1600.webp`);
-const srcset = [f.has800 && `${src800} 800w`, f.has1600 && `${src1600} 1600w`].filter(Boolean).join(', ');
-const src = f.has1600 ? src1600 : src800;
-const height = Math.round((1600 * rh) / rw);
+const f = findPhoto(photo.file);
+const src = f.exists ? url(f.src) : '';
+const srcset = f.exists && f.srcset ? f.srcset.map((s) => `${url(s.path)} ${s.width}w`).join(', ') : undefined;
+const width = f.exists ? f.width : 800;
+const height = Math.round((width * rh) / rw);
 ---
 {
   f.exists ? (
@@ -28,8 +27,8 @@ const height = Math.round((1600 * rh) / rw);
       class:list={['photo', cls]}
       src={src}
       srcset={srcset}
-      sizes={sizes}
-      width={1600}
+      sizes={srcset ? sizes : undefined}
+      width={width}
       height={height}
       alt={photo.alt}
       loading={eager ? 'eager' : 'lazy'}

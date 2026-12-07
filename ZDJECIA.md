@@ -1,9 +1,15 @@
 # Zdjęcia do strony Hairly
 
-Strona sama pokaże zdjęcie zamiast zaślepki, gdy wgrasz plik do folderu `public/zdjecia/`
-pod dokładnie taką nazwą jak w tabeli. Nic nie trzeba zmieniać w kodzie.
+Strona sama pokaże zdjęcie zamiast zaślepki, gdy wgrasz plik pod nazwą z tabeli.
+Nic nie trzeba zmieniać w kodzie.
 
-## Jak przygotować pliki
+**Najprościej:** jeden plik `NAZWA.jpg` (lub `.jpeg`, `.png`, `.webp`) w folderze `public/`
+albo `public/zdjecia/`, np. `public/hero.jpg`. Tak są teraz wgrane zdjęcia demo.
+
+**Najszybciej działająca strona (opcjonalnie):** dwa rozmiary WebP, jak niżej.
+Jeśli są, strona używa ich zamiast JPG.
+
+## Wersja zoptymalizowana (WebP, dwa rozmiary)
 
 1. Wygeneruj obraz w Gemini (prompty poniżej). Proporcje podane w tabeli.
 2. Zapisz każde zdjęcie w **dwóch rozmiarach** (szerokość): **1600 px** i **800 px**,
@@ -29,7 +35,7 @@ pod dokładnie taką nazwą jak w tabeli. Nic nie trzeba zmieniać w kodzie.
 | `zespol-ola` | 4:5 | Zespół | Portret stylistki upięć, ok. 28 lat |
 | `og.jpg` *(jeden plik, JPG)* | 1200×630 px | Podgląd linku na Facebooku / Messengerze | Kadr wnętrza lub hero z miejscem na tło |
 
-> `og.jpg` wgraj pod dokładnie tą nazwą (bez `-1600`), w formacie JPG.
+> `og.jpg` wgraj pod tą nazwą, w formacie JPG (działa też obecna nazwa `og.jpg.jpg`).
 
 ## Wspólny styl (dopisany już do każdego promptu)
 
