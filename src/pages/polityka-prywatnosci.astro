@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Fill from '../components/Fill.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+const addr = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
+---
+<Base
+  title={`Polityka prywatności | ${site.name}`}
+  description={`Polityka prywatności salonu ${site.name}: jakie dane zbieramy przy rezerwacji wizyty i jakie masz prawa. Projekt koncepcyjny – marka fikcyjna.`}
+>
+  <article class="container policy">
+    <p class="eyebrow">Dokumenty</p>
+    <h1>Polityka prywatności</h1>
+    <p class="policy__note">
+      Wzór dla strony demonstracyjnej. Przed użyciem na prawdziwej stronie: <Fill value="[DO UZUPEŁNIENIA: pełna nazwa firmy, NIP i weryfikacja treści]" />
+    </p>
+
+    <h2>1. Administrator danych</h2>
+    <p>Administratorem Twoich danych jest {site.name}, {addr}, tel. {site.phone}, e-mail: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+    <h2>2. Jakie dane i po co</h2>
+    <p>Przez formularz rezerwacji zbieramy: imię, numer telefonu, wybraną usługę, preferowany termin i Twoje uwagi. Używamy ich wyłącznie po to, żeby skontaktować się z Tobą i umówić wizytę.</p>
+
+    <h2>3. Podstawa prawna</h2>
+    <p>Twoja zgoda (art. 6 ust. 1 lit. a RODO) oraz działania przed zawarciem umowy o usługę, podjęte na Twoje żądanie (art. 6 ust. 1 lit. b RODO).</p>
+
+    <h2>4. Komu przekazujemy dane</h2>
+    <p>Wiadomość z formularza jest przesyłana przez usługę Web3Forms, która dostarcza ją na naszą skrzynkę e-mail. Nie sprzedajemy danych ani nie przekazujemy ich w celach marketingowych.</p>
+
+    <h2>5. Jak długo przechowujemy dane</h2>
+    <p>Do czasu umówienia wizyty, a potem nie dłużej niż 12 miesięcy – albo krócej, jeśli wycofasz zgodę.</p>
+
+    <h2>6. Twoje prawa</h2>
+    <p>Masz prawo do wglądu w swoje dane, ich poprawienia, usunięcia, ograniczenia przetwarzania, przeniesienia oraz do wycofania zgody w dowolnym momencie. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>
+
+    <h2>7. Pliki cookies</h2>
+    <p>Strona nie używa plików cookies do śledzenia ani narzędzi analitycznych.</p>
+
+    <p class="policy__back"><a class="btn btn--ghost" href={url('')}>Wróć na stronę główną</a></p>
+  </article>
+</Base>
+
+<style>
+  .policy {
+    max-width: 46rem;
+    padding-block: var(--s-7) var(--s-section);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .policy h1 { font-size: clamp(2.25rem, 1.8rem + 2vw, 3.5rem); margin-bottom: var(--s-2); }
+  .policy h2 { font-size: var(--fs-h3); margin-top: var(--s-5); }
+  .policy p:not(.eyebrow) { color: var(--c-muted); }
+  .policy__note { font-size: var(--fs-sm); }
+  .policy__back { margin-top: var(--s-6); }
+</style>

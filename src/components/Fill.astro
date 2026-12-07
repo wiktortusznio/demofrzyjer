@@ -1,0 +1,7 @@
+---
+// Wyświetla tekst; jeśli to brakująca informacja – wyróżnia ją na żółto.
+import { isTodo } from '../lib/url';
+interface Props { value: string }
+const { value } = Astro.props;
+---
+{isTodo(value) ? <span class="todo">{value || '[DO UZUPEŁNIENIA]'}</span> : value}

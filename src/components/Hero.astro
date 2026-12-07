@@ -1,0 +1,104 @@
+---
+import Photo from './Photo.astro';
+import { site, photos } from '../data/site';
+import { url } from '../lib/url';
+const home = url('');
+const hoursShort = site.hours.filter((h) => h.open).map((h) => `${h.short} ${h.open!.replace(/^0/, '').replace(':00', '')}–${h.close!.replace(':00', '')}`).join(' · ');
+---
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow">{site.type}</p>
+      <h1>Fryzura, która pasuje <em>do Twojego dnia</em></h1>
+      <p class="hero__lead">
+        Kameralny salon w kamienicy przy Kopernika. Strzyżemy, koloryzujemy i doradzamy bez pośpiechu –
+        z czasem na rozmowę przed zabiegiem.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={home + '#rezerwacja'}>Zarezerwuj wizytę</a>
+        <a class="btn btn--ghost" href={home + '#cennik'}>Zobacz cennik</a>
+      </div>
+      <p class="hero__meta">
+        <span>{site.address.street}</span>
+        <span aria-hidden="true" class="hero__dot"></span>
+        <span>{hoursShort}</span>
+      </p>
+    </div>
+
+    <div class="hero__media">
+      <span class="hero__outline" aria-hidden="true"></span>
+      <Photo photo={photos.hero} eager class="hero__img" sizes="(min-width: 62rem) 520px, 92vw" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--s-6) var(--s-section);
+    overflow: hidden;
+  }
+  .hero__grid {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .hero__text {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .hero__lead {
+    font-size: var(--fs-lg);
+    color: var(--c-muted);
+    max-width: 34rem;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    font-size: var(--fs-sm);
+    color: var(--c-muted);
+  }
+  .hero__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--c-brass);
+  }
+  .hero__media {
+    position: relative;
+    width: min(100%, 32rem);
+    justify-self: center;
+    padding: 0 var(--s-5) 0 0;
+  }
+  .hero__outline {
+    position: absolute;
+    top: 0;
+    left: 1.75rem;
+    right: 0;
+    bottom: 1.5rem;
+    border: 1px solid var(--c-brass);
+    border-radius: var(--r-arch);
+  }
+  .hero__media :global(.hero__img) {
+    position: relative;
+    margin-top: 1.5rem;
+    border-radius: var(--r-arch);
+    box-shadow: var(--shadow-md);
+  }
+  @media (max-width: 30rem) {
+    .hero__actions .btn { flex: 1 1 100%; }
+  }
+  @media (min-width: 62rem) {
+    .hero { padding-top: var(--s-7); }
+    .hero__grid { grid-template-columns: 1.1fr 0.9fr; gap: var(--s-8); }
+    .hero__media { justify-self: end; }
+  }
+</style>

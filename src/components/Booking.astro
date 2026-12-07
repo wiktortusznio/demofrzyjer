@@ -1,0 +1,289 @@
+---
+import { site, services, team } from '../data/site';
+import { url } from '../lib/url';
+import Wave from './Wave.astro';
+
+const demo = !site.web3formsKey;
+const fullAddress = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+---
+<section id="kontakt" class="section section--alt booking" aria-labelledby="rezerwacja-h">
+  <div class="container booking__grid">
+    <div id="rezerwacja" class="booking__form-wrap" data-reveal>
+      <p class="eyebrow">Rezerwacja</p>
+      <h2 id="rezerwacja-h">Zarezerwuj <em>wizytę</em></h2>
+      <p class="booking__lead">Zostaw numer i preferowany termin – oddzwonimy w godzinach otwarcia, żeby go potwierdzić.</p>
+
+      <form
+        class="form"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        data-demo={demo ? 'true' : 'false'}
+        novalidate
+      >
+        <input type="hidden" name="access_key" value={site.web3formsKey} />
+        <input type="hidden" name="subject" value={`Nowa prośba o wizytę – ${site.name}`} />
+        <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="field">
+          <label for="f-name">Imię</label>
+          <input id="f-name" name="imie" type="text" autocomplete="given-name" required />
+        </div>
+        <div class="field">
+          <label for="f-phone">Telefon</label>
+          <input id="f-phone" name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +()\-]{9,}" />
+        </div>
+        <div class="field field--full">
+          <label for="f-service">Usługa</label>
+          <select id="f-service" name="usluga" required>
+            <option value="">Wybierz usługę</option>
+            {services.map((c) => (
+              <optgroup label={c.name}>
+                {c.items.map((s) => <option value={`${c.name}: ${s.name}`}>{s.name}</option>)}
+              </optgroup>
+            ))}
+            <option value="Nie wiem – proszę o doradzenie">Nie wiem – proszę o doradzenie</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-day">Preferowany dzień</label>
+          <input id="f-day" name="dzien" type="date" required />
+        </div>
+        <div class="field">
+          <label for="f-time">Pora dnia</label>
+          <select id="f-time" name="pora">
+            <option>Obojętnie</option>
+            <option>Rano (9–12)</option>
+            <option>W południe (12–15)</option>
+            <option>Po południu (15–19)</option>
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="f-person">Osoba <span class="field__opt">(opcjonalnie)</span></label>
+          <select id="f-person" name="osoba">
+            <option>Bez znaczenia</option>
+            {team.map((p) => <option>{p.name} – {p.role}</option>)}
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="f-notes">Uwagi <span class="field__opt">(opcjonalnie)</span></label>
+          <textarea id="f-notes" name="uwagi" rows="3" placeholder="Np. długość włosów, kolor, z czego chcesz zrezygnować"></textarea>
+        </div>
+        <div class="field field--full field--check">
+          <input id="f-consent" name="zgoda" type="checkbox" required />
+          <label for="f-consent">
+            Zgadzam się na przetwarzanie moich danych w celu umówienia wizyty. Szczegóły w{' '}
+            <a href={url('polityka-prywatnosci/')}>polityce prywatności</a>.
+          </label>
+        </div>
+        <div class="field--full form__submit">
+          <button class="btn btn--primary" type="submit">Wyślij prośbę o termin</button>
+          {demo && <p class="form__demo-note">Wersja demonstracyjna – formularz nie wysyła danych.</p>}
+        </div>
+        <p class="form__status field--full" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <aside class="info" aria-label="Dane kontaktowe" data-reveal>
+      <div class="info__card">
+        <h3>Wolisz zadzwonić?</h3>
+        <a class="info__phone" href={`tel:${site.phoneHref}`}>{site.phone}</a>
+        <p class="info__muted">Odbieramy w godzinach otwarcia. Jeśli akurat strzyżemy – oddzwonimy.</p>
+
+        <Wave class="info__wave" />
+
+        <h3>Adres</h3>
+        <address>
+          {site.address.street}<br />
+          {site.address.postalCode} {site.address.city}
+        </address>
+        <a class="info__maps" href={mapsUrl} target="_blank" rel="noopener">
+          Otwórz w Mapach<span class="sr-only"> (nowa karta)</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+
+        <h3>Godziny otwarcia</h3>
+        <dl class="info__hours">
+          {site.hours.map((h) => (
+            <div>
+              <dt>{h.label}</dt>
+              <dd>{h.open ? `${h.open}–${h.close}` : 'nieczynne'}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h3>E-mail</h3>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .booking__grid { display: grid; gap: var(--s-7); }
+  .booking__form-wrap { display: grid; gap: var(--s-4); align-content: start; }
+  .booking__lead { color: var(--c-muted); font-size: var(--fs-lg); max-width: 34rem; }
+
+  .form {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-4);
+  }
+  .field { display: grid; gap: var(--s-2); }
+  .field label { font-weight: 600; font-size: var(--fs-sm); }
+  .field__opt { font-weight: 400; color: var(--c-muted); }
+  .field input:not([type='checkbox']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3.1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #b9ab98;
+    border-radius: var(--r-md);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%232f4a3e' stroke-width='1.8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.1rem;
+    padding-right: 2.5rem;
+  }
+  .field textarea { resize: vertical; min-height: 6rem; }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--c-brand);
+    box-shadow: 0 0 0 3px rgb(47 74 62 / 0.25);
+  }
+  .field [aria-invalid='true'] { border-color: #9b2c2c; }
+  .field--check { grid-template-columns: auto 1fr; align-items: start; gap: var(--s-3); }
+  .field--check input {
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--c-brand);
+  }
+  .field--check label { font-weight: 400; color: var(--c-muted); }
+  .form__submit { display: grid; gap: var(--s-2); justify-items: start; margin-top: var(--s-2); }
+  .form__demo-note { font-size: var(--fs-sm); color: var(--c-muted); }
+  .form__status:empty { display: none; }
+  .form__status {
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-md);
+    background: var(--c-brand-soft);
+    border-left: 3px solid var(--c-brand);
+  }
+  .form__status.is-error { background: #f7e3df; border-left-color: #9b2c2c; }
+
+  .info__card {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-6) var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--c-brand);
+    color: var(--c-on-brand);
+  }
+  .info__card a { color: var(--c-on-brand); }
+  .info__card h3 {
+    font-family: var(--f-body);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-brass-light);
+    margin-top: var(--s-4);
+  }
+  .info__card h3:first-child { margin-top: 0; }
+  .info__phone {
+    font-family: var(--f-display);
+    font-size: clamp(2rem, 1.6rem + 1.5vw, 2.6rem);
+    text-decoration: none;
+    line-height: 1.1;
+  }
+  .info__muted { color: #d8ded8; font-size: var(--fs-sm); }
+  .info__card :global(.info__wave) { color: var(--c-brass-light); opacity: 0.7; margin-block: var(--s-3) 0; }
+  address { font-style: normal; }
+  .info__maps { display: inline-flex; align-items: center; gap: var(--s-1); font-weight: 600; justify-self: start; }
+  .info__hours { margin: 0; display: grid; gap: var(--s-1); }
+  .info__hours div { display: flex; justify-content: space-between; gap: var(--s-4); border-bottom: 1px solid rgb(246 241 234 / 0.15); padding-bottom: var(--s-1); }
+  .info__hours dd { margin: 0; white-space: nowrap; }
+
+  @media (min-width: 40rem) {
+    .form { grid-template-columns: 1fr 1fr; column-gap: var(--s-4); }
+    .field--full { grid-column: 1 / -1; }
+  }
+  @media (min-width: 62rem) {
+    .booking__grid { grid-template-columns: 1.35fr 0.85fr; gap: var(--s-8); align-items: start; }
+    .info { position: sticky; top: calc(var(--header-h) + 2rem); }
+    .info__card { padding: var(--s-7) var(--s-6); }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.form');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.form__status')!;
+    const day = form.querySelector<HTMLInputElement>('#f-day')!;
+    const phone = document.querySelector<HTMLAnchorElement>('.info__phone')?.textContent ?? '';
+
+    // Najwcześniej dziś, niedziele nieczynne
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const now = new Date();
+    day.min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    day.addEventListener('input', () => {
+      const d = day.valueAsDate;
+      day.setCustomValidity(d && d.getUTCDay() === 0 ? 'W niedziele salon jest nieczynny – wybierz inny dzień.' : '');
+    });
+
+    form.querySelectorAll<HTMLElement>('input, select, textarea').forEach((el) => {
+      el.addEventListener('blur', () => {
+        if ('checkValidity' in el) el.setAttribute('aria-invalid', String(!(el as HTMLInputElement).checkValidity()));
+      });
+    });
+
+    const show = (msg: string, error = false) => {
+      status.textContent = msg;
+      status.classList.toggle('is-error', error);
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.querySelectorAll<HTMLInputElement>('input, select, textarea').forEach((el) =>
+          el.setAttribute('aria-invalid', String(!el.checkValidity()))
+        );
+        form.reportValidity();
+        return;
+      }
+      if (form.dataset.demo === 'true') {
+        show(`To wersja demonstracyjna – formularz nie wysyła danych. Aby umówić wizytę, zadzwoń: ${phone}.`);
+        return;
+      }
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      show('Wysyłanie…');
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(form),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error();
+        form.reset();
+        show('Dziękujemy! Oddzwonimy, żeby potwierdzić termin.');
+      } catch {
+        show(`Nie udało się wysłać formularza. Zadzwoń do nas: ${phone}.`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

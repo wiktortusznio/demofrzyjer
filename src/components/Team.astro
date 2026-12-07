@@ -1,0 +1,55 @@
+---
+import Photo from './Photo.astro';
+import { team } from '../data/site';
+---
+<section id="zespol" class="section section--alt team" aria-labelledby="zespol-h">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Zespół</p>
+      <h2 id="zespol-h">Trzy osoby, <em>każda od czegoś innego</em></h2>
+      <p>Mały zespół to krótsza droga od pomysłu do fryzury. Przy rezerwacji możesz wybrać osobę.</p>
+    </div>
+    <ul class="team__list">
+      {team.map((p, i) => (
+        <li class="person" data-reveal>
+          <Photo photo={p.photo} tone="green" class={`person__img person__img--${i + 1}`} sizes="(min-width: 62rem) 30vw, (min-width: 48rem) 45vw, 92vw" />
+          <div class="person__body">
+            <h3>{p.name}</h3>
+            <p class="person__role">{p.role}</p>
+            <p>{p.bio}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .team__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-7);
+  }
+  .person { display: grid; gap: var(--s-4); }
+  .person :global(.person__img) { border-radius: var(--r-arch); }
+  .person :global(.person__img--2) { border-radius: var(--r-lg) var(--r-lg) 999px 999px; }
+  .person__body { display: grid; gap: var(--s-2); }
+  .person h3 { font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); }
+  .person__role {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-brand);
+  }
+  .person__body p:last-child { color: var(--c-muted); max-width: 26rem; }
+  @media (min-width: 48rem) {
+    .team__list { grid-template-columns: repeat(2, 1fr); gap: var(--s-6); }
+  }
+  @media (min-width: 62rem) {
+    .team__list { grid-template-columns: repeat(3, 1fr); }
+    .person:nth-child(2) { margin-top: var(--s-8); }
+  }
+</style>
