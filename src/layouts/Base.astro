@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { site } from '../data/site';
 import { url } from '../lib/url';
-import { fileExists } from '../lib/photos';
+import { findFile } from '../lib/photos';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileBar from '../components/MobileBar.astro';
@@ -16,7 +16,8 @@ interface Props {
 const { title, description, schema = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
 const homeUrl = new URL(url(''), Astro.site).href;
-const ogImage = fileExists('og.jpg') ? new URL(url('zdjecia/og.jpg'), Astro.site).href : null;
+const ogFile = findFile(['og.jpg', 'og.jpg.jpg', 'og.jpeg', 'og.png']);
+const ogImage = ogFile ? new URL(url(ogFile), Astro.site).href : null;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -65,8 +66,6 @@ const jsonLd = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && <meta property="og:image:width" content="1200" />}
-    {ogImage && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
