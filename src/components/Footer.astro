@@ -1,0 +1,92 @@
+---
+import Logo from './Logo.astro';
+import Fill from './Fill.astro';
+import { site } from '../data/site';
+import { url, isTodo } from '../lib/url';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <Logo light />
+      <p>{site.type} w kamienicy przy {site.address.street.replace('ul. ', '')}.</p>
+    </div>
+
+    <div>
+      <h2 class="footer__h">Kontakt</h2>
+      <address>
+        {site.address.street}<br />
+        {site.address.postalCode} {site.address.city}<br />
+        <a href={`tel:${site.phoneHref}`}>{site.phone}</a><br />
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </address>
+    </div>
+
+    <div>
+      <h2 class="footer__h">Godziny</h2>
+      <dl class="footer__hours">
+        {site.hours.map((h) => (
+          <div>
+            <dt>{h.short}</dt>
+            <dd>{h.open ? `${h.open.replace(/^0/, '')}–${h.close}` : 'nieczynne'}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <div class="container"><div class="footer__bottom">
+    <p>© {year} {site.name} · <a href={url('polityka-prywatnosci/')}>Polityka prywatności</a></p>
+    {site.demo && (
+      <p class="footer__demo">
+        Projekt koncepcyjny – marka fikcyjna. Projekt i wykonanie:{' '}
+        {isTodo(site.credit.url) ? (
+          <><Fill value={site.credit.author} /> <Fill value={site.credit.url} /></>
+        ) : (
+          <a href={site.credit.url}><Fill value={site.credit.author} /></a>
+        )}
+      </p>
+    )}
+  </div></div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--c-brand);
+    color: var(--c-on-brand);
+    padding-block: var(--s-8) calc(var(--s-6) + var(--mobile-bar-h) + env(safe-area-inset-bottom));
+  }
+  .footer a { color: var(--c-on-brand); }
+  .footer__grid {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .footer__brand p { margin-top: var(--s-4); max-width: 22rem; color: #d8ded8; }
+  .footer__h {
+    font-family: var(--f-body);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-brass-light);
+    margin-bottom: var(--s-3);
+  }
+  address { font-style: normal; line-height: 1.8; }
+  .footer__hours { margin: 0; display: grid; gap: var(--s-1); }
+  .footer__hours div { display: flex; gap: var(--s-4); justify-content: space-between; max-width: 15rem; }
+  .footer__hours dd { margin: 0; }
+  .footer__bottom {
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid rgb(246 241 234 / 0.2);
+    display: grid;
+    gap: var(--s-3);
+    font-size: var(--fs-sm);
+    color: #d8ded8;
+  }
+  .footer__demo .todo { font-weight: 600; }
+  @media (min-width: 48rem) {
+    .footer { padding-bottom: var(--s-6); }
+    .footer__grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  }
+</style>

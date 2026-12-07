@@ -1,0 +1,72 @@
+---
+import Photo from './Photo.astro';
+import { steps, photos } from '../data/site';
+---
+<section id="wizyta" class="section visit" aria-labelledby="wizyta-h">
+  <div class="container visit__grid">
+    <div class="visit__media" data-reveal>
+      <Photo photo={photos.wnetrze} class="visit__img" sizes="(min-width: 62rem) 45vw, 92vw" />
+    </div>
+    <div>
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Jak wygląda wizyta</p>
+        <h2 id="wizyta-h">Spokojnie, <em>krok po kroku</em></h2>
+      </div>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step" data-reveal>
+            <span class="step__num" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit__grid { display: grid; gap: var(--s-7); }
+  .visit__media :global(.visit__img) {
+    border-radius: var(--r-lg) 9rem var(--r-lg) var(--r-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--s-4);
+    padding-bottom: var(--s-6);
+  }
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 3.25rem;
+    bottom: 0.5rem;
+    width: 1px;
+    background: var(--c-brass);
+    opacity: 0.6;
+  }
+  .step__num {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 1px solid var(--c-brass);
+    font-family: var(--f-display);
+    font-style: italic;
+    font-size: 1.35rem;
+    color: var(--c-brand);
+    background: var(--c-bg);
+  }
+  .step h3 { margin: 0.55rem 0 var(--s-2); }
+  .step p { color: var(--c-muted); max-width: 30rem; }
+  @media (min-width: 62rem) {
+    .visit__grid { grid-template-columns: 0.9fr 1.1fr; gap: var(--s-8); align-items: center; }
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+// Pokazuje zdjęcie z public/zdjecia/, a jeśli go jeszcze nie ma – elegancką zaślepkę.
+import type { Photo as PhotoT } from '../data/site';
+import { photoFiles } from '../lib/photos';
+import { url } from '../lib/url';
+
+interface Props {
+  photo: PhotoT;
+  eager?: boolean;
+  sizes?: string;
+  class?: string;
+  tone?: 'sand' | 'green' | 'dark';
+  label?: 'center' | 'left' | 'right';
+}
+
+const { photo, eager = false, sizes = '(min-width: 62rem) 40vw, 100vw', class: cls, tone = 'sand', label = 'center' } = Astro.props;
+const [rw, rh] = photo.ratio;
+const f = photoFiles(photo.file);
+const src800 = url(`zdjecia/${photo.file}-800.webp`);
+const src1600 = url(`zdjecia/${photo.file}-1600.webp`);
+const srcset = [f.has800 && `${src800} 800w`, f.has1600 && `${src1600} 1600w`].filter(Boolean).join(', ');
+const src = f.has1600 ? src1600 : src800;
+const height = Math.round((1600 * rh) / rw);
+---
+{
+  f.exists ? (
+    <img
+      class:list={['photo', cls]}
+      src={src}
+      srcset={srcset}
+      sizes={sizes}
+      width={1600}
+      height={height}
+      alt={photo.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+      style={`aspect-ratio: ${rw} / ${rh}`}
+    />
+  ) : (
+    <div class:list={['photo', 'ph', `ph--${tone}`, `ph--label-${label}`, cls]} style={`aspect-ratio: ${rw} / ${rh}`} role="img" aria-label={photo.alt}>
+      <svg class="ph__waves" viewBox="0 0 200 250" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        {Array.from({ length: 9 }).map((_, i) => (
+          <path
+            d={`M-10 ${30 + i * 26} C 30 ${10 + i * 26}, 60 ${55 + i * 26}, 100 ${30 + i * 26} S 170 ${8 + i * 26}, 210 ${32 + i * 26}`}
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.6"
+            vector-effect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      <span class="ph__label" aria-hidden="true">
+        <span class="ph__kicker">Miejsce na zdjęcie</span>
+        <span class="ph__hint">{photo.hint}</span>
+        <span class="ph__file">{photo.file}-1600.webp · {rw}:{rh}</span>
+      </span>
+    </div>
+  )
+}
+
+<style>
+  .photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    background: var(--c-bg-alt);
+  }
+  .ph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: var(--c-brass);
+    background: #e6dccd;
+  }
+  .ph--green { background: #d3dbd2; color: #7f9a8b; }
+  .ph--dark { background: #cfc3b3; color: #9a8466; }
+  .ph--label-left,
+  .ph--label-right { align-items: end; padding: var(--s-4); }
+  .ph--label-left { justify-items: start; }
+  .ph--label-right { justify-items: end; }
+  .ph--label-left .ph__label,
+  .ph--label-right .ph__label { max-width: 44%; padding: 0.7rem 0.8rem; text-align: left; }
+  .ph--label-left .ph__kicker,
+  .ph--label-right .ph__kicker { display: none; }
+  .ph--label-left .ph__hint,
+  .ph--label-right .ph__hint { font-size: 0.875rem; }
+  .ph__waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.75;
+  }
+  .ph__label {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    max-width: min(80%, 17rem);
+    padding: 1rem 1.15rem;
+    text-align: center;
+    background: rgb(251 248 243 / 0.9);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-sm);
+    color: var(--c-text);
+  }
+  .ph__kicker {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-brand);
+  }
+  .ph__hint {
+    font-family: var(--f-display);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .ph__file {
+    font-size: 0.6875rem;
+    color: var(--c-muted);
+    word-break: break-all;
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import Logo from './Logo.astro';
+import { url } from '../lib/url';
+
+const links = [
+  { href: '#cennik', label: 'Cennik' },
+  { href: '#metamorfozy', label: 'Metamorfozy' },
+  { href: '#zespol', label: 'Zespół' },
+  { href: '#wizyta', label: 'Wizyta' },
+  { href: '#faq', label: 'FAQ' },
+  { href: '#kontakt', label: 'Kontakt' },
+];
+const home = url('');
+---
+<header class="header">
+  <div class="container header__inner">
+    <a href={home} class="header__logo" aria-label="Hairly – strona główna"><Logo /></a>
+
+    <button class="header__toggle" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="header__toggle-lines" aria-hidden="true"></span>
+      <span class="header__toggle-label">Menu</span>
+    </button>
+
+    <nav id="menu" class="header__nav" aria-label="Główna nawigacja">
+      <ul>
+        {links.map((l) => <li><a href={home + l.href}>{l.label}</a></li>)}
+      </ul>
+      <a class="btn btn--primary header__cta" href={home + '#rezerwacja'}>Zarezerwuj wizytę</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(246 241 234 / 0.92);
+    backdrop-filter: saturate(1.2) blur(10px);
+    -webkit-backdrop-filter: saturate(1.2) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease);
+  }
+  .header.is-scrolled { border-bottom-color: var(--c-line); }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-h);
+    gap: var(--s-5);
+  }
+  .header__logo { text-decoration: none; display: inline-flex; padding-block: var(--s-2); }
+
+  .header__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font: 600 var(--fs-sm) var(--f-body);
+    cursor: pointer;
+  }
+  .header__toggle-lines,
+  .header__toggle-lines::before {
+    display: block;
+    width: 1.1rem;
+    height: 1.5px;
+    background: currentColor;
+    position: relative;
+    transition: transform 0.3s var(--ease);
+  }
+  .header__toggle-lines::before { content: ''; position: absolute; top: -5px; }
+  .header__toggle-lines { margin-top: 5px; }
+  [aria-expanded='true'] .header__toggle-lines { transform: translateY(-2.5px) rotate(45deg); }
+  [aria-expanded='true'] .header__toggle-lines::before { transform: translateY(5px) rotate(-90deg); }
+
+  .header__nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto 0;
+    background: var(--c-bg);
+    border-bottom: 1px solid var(--c-line);
+    padding: var(--s-4) var(--gutter) var(--s-6);
+    box-shadow: var(--shadow-md);
+  }
+  .header__nav.is-open { display: block; }
+  .header__nav ul { list-style: none; margin: 0 0 var(--s-5); padding: 0; }
+  .header__nav li + li { border-top: 1px solid var(--c-line); }
+  .header__nav ul a {
+    display: block;
+    padding: var(--s-3) 0;
+    color: var(--c-text);
+    text-decoration: none;
+    font-family: var(--f-display);
+    font-size: 1.375rem;
+  }
+  .header__cta { width: 100%; }
+
+  @media (min-width: 62rem) {
+    .header__toggle { display: none; }
+    .header__nav,
+    .header__nav.is-open {
+      display: flex;
+      align-items: center;
+      gap: var(--s-6);
+      position: static;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+    }
+    .header__nav ul { display: flex; gap: var(--s-5); margin: 0; }
+    .header__nav li + li { border: 0; }
+    .header__nav ul a {
+      font-family: var(--f-body);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      padding: var(--s-2) 0;
+      position: relative;
+    }
+    .header__nav ul a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.2rem;
+      height: 1px;
+      background: var(--c-brass);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s var(--ease);
+    }
+    .header__nav ul a:hover::after { transform: scaleX(1); }
+    .header__cta { width: auto; min-height: 2.75rem; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.header')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.header__toggle')!;
+  const nav = header.querySelector<HTMLElement>('.header__nav')!;
+
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>

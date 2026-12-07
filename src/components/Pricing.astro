@@ -1,0 +1,150 @@
+---
+import { services } from '../data/site';
+import Wave from './Wave.astro';
+const fmt = (n: number) => n.toLocaleString('pl-PL');
+---
+<section id="cennik" class="section section--alt pricing" aria-labelledby="cennik-h">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Usługi i cennik</p>
+      <h2 id="cennik-h">Cennik bez <em>niespodzianek</em></h2>
+      <p>Podajemy ceny „od”. Dokładną kwotę usłyszysz na konsultacji, zanim zaczniemy – zależy od długości i gęstości włosów.</p>
+    </div>
+
+    <nav class="pricing__tabs" aria-label="Kategorie cennika">
+      {services.map((c) => <a href={`#cat-${c.id}`}>{c.name}</a>)}
+    </nav>
+
+    <div class="pricing__grid">
+      {services.map((c) => (
+        <section class="cat" id={`cat-${c.id}`} aria-labelledby={`cat-${c.id}-h`} data-reveal>
+          <header class="cat__head">
+            <h3 id={`cat-${c.id}-h`}>{c.name}</h3>
+            <p>{c.intro}</p>
+          </header>
+          <ul class="cat__list">
+            {c.items.map((s) => (
+              <li class="item">
+                <span class="item__name">
+                  {s.name}
+                  {s.note && <span class="item__note"> ({s.note})</span>}
+                </span>
+                <span class="item__dots" aria-hidden="true"></span>
+                <span class="item__price"><span class="item__from">od</span> {fmt(s.price)} zł</span>
+                <span class="item__time"><span class="sr-only">Czas trwania: </span>{s.time}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <Wave class="pricing__wave" />
+    <p class="pricing__note">Ceny przykładowe. Płatność kartą, BLIK-iem lub gotówką.</p>
+  </div>
+</section>
+
+<style>
+  .pricing__tabs {
+    display: flex;
+    gap: var(--s-2);
+    overflow-x: auto;
+    margin: 0 calc(var(--gutter) * -1) var(--s-6);
+    padding: 0 var(--gutter) var(--s-2);
+    scrollbar-width: none;
+  }
+  .pricing__tabs::-webkit-scrollbar { display: none; }
+  .pricing__tabs a {
+    flex: none;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .pricing__tabs a:hover { border-color: var(--c-brand); color: var(--c-brand); }
+
+  .pricing__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .cat {
+    background: var(--c-surface);
+    border-radius: var(--r-lg);
+    padding: var(--s-6) var(--s-5) var(--s-4);
+    box-shadow: var(--shadow-sm);
+  }
+  .cat__head { display: grid; gap: var(--s-2); margin-bottom: var(--s-4); }
+  .cat__head h3 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); color: var(--c-brand); }
+  .cat__head p { color: var(--c-muted); font-size: var(--fs-sm); }
+
+  .cat__list { list-style: none; margin: 0; padding: 0; }
+  .item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name price'
+      'time time';
+    column-gap: var(--s-4);
+    padding: var(--s-4) var(--s-3);
+    margin-inline: calc(var(--s-3) * -1);
+    border-radius: var(--r-md);
+    transition: background-color 0.25s var(--ease);
+  }
+  .item { position: relative; }
+  .item + .item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--s-3);
+    right: var(--s-3);
+    height: 1px;
+    background: var(--c-line);
+    transition: opacity 0.25s var(--ease);
+  }
+  .item:hover { background: var(--c-bg); }
+  .item:hover::before,
+  .item:hover + .item::before { opacity: 0; }
+  .item__name { grid-area: name; font-weight: 600; line-height: 1.35; }
+  .item__note { font-weight: 400; color: var(--c-muted); }
+  .item__dots { display: none; }
+  .item__price {
+    grid-area: price;
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    white-space: nowrap;
+    color: var(--c-brand);
+    align-self: start;
+    transition: transform 0.25s var(--ease);
+  }
+  .item:hover .item__price { transform: translateX(-3px); }
+  .item__from { font-family: var(--f-body); font-size: var(--fs-xs); color: var(--c-muted); }
+  .item__time { grid-area: time; font-size: var(--fs-sm); color: var(--c-muted); margin-top: 0.15rem; }
+
+  .pricing__wave { margin-top: var(--s-7); max-width: 22rem; margin-inline: auto; }
+  .pricing__note { text-align: center; color: var(--c-muted); font-size: var(--fs-sm); margin-top: var(--s-3); }
+
+  @media (min-width: 48rem) {
+    .pricing__tabs { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+    .pricing__grid { grid-template-columns: repeat(2, 1fr); align-items: start; }
+    .cat { padding: var(--s-6) var(--s-6) var(--s-4); }
+    .item {
+      grid-template-columns: auto 1fr auto auto;
+      grid-template-areas: 'name dots time price';
+      align-items: baseline;
+    }
+    .item__dots { display: block; grid-area: dots; border-bottom: 1px dotted var(--c-line); align-self: end; margin-bottom: 0.4rem; min-width: 1rem; }
+    .item__time { margin: 0; white-space: nowrap; }
+  }
+  @media (min-width: 75rem) {
+    .pricing__grid { grid-template-columns: repeat(6, 1fr); }
+    .cat { grid-column: span 3; }
+    .cat:nth-child(n + 3) { grid-column: span 2; }
+    .cat:nth-child(n + 3) .item { grid-template-columns: 1fr auto; grid-template-areas: 'name price' 'time time'; }
+    .cat:nth-child(n + 3) .item__dots { display: none; }
+    .cat:nth-child(n + 3) .item__time { margin-top: 0.15rem; }
+  }
+</style>
